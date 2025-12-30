@@ -2,10 +2,9 @@
 
 import gzip
 from pathlib import Path
-from typing import Union
 
 
-def decode_adg(file_path: Union[str, Path]) -> str:
+def decode_adg(file_path: str | Path) -> str:
     """
     Decode ADG file to XML string.
 
@@ -34,30 +33,28 @@ def decode_adg(file_path: Union[str, Path]) -> str:
     if not file_path.exists():
         raise FileNotFoundError(f"File not found: {file_path}")
 
-    if file_path.suffix.lower() not in ['.adg', '.adv']:
-        raise ValueError(
-            f"Expected .adg or .adv file, got: {file_path.suffix}"
-        )
+    if file_path.suffix.lower() not in [".adg", ".adv"]:
+        raise ValueError(f"Expected .adg or .adv file, got: {file_path.suffix}")
 
     try:
-        with gzip.open(file_path, 'rb') as f:
+        with gzip.open(file_path, "rb") as f:
             xml_bytes = f.read()
     except gzip.BadGzipFile as e:
         raise ValueError(f"Not a valid gzip file: {file_path}") from e
 
     try:
-        return xml_bytes.decode('utf-8')
+        return xml_bytes.decode("utf-8")
     except UnicodeDecodeError as e:
         raise UnicodeDecodeError(
             e.encoding,
             e.object,
             e.start,
             e.end,
-            f"Failed to decode XML content as UTF-8: {e.reason}"
+            f"Failed to decode XML content as UTF-8: {e.reason}",
         ) from e
 
 
-def decode_adv(file_path: Union[str, Path]) -> str:
+def decode_adv(file_path: str | Path) -> str:
     """
     Decode ADV file to XML string.
 

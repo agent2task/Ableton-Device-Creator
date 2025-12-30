@@ -38,10 +38,6 @@ src/ableton_device_creator/     # Modern Python package
 └── __init__.py                  # Package exports
 ```
 
-### Legacy Code
-
-- `archive-v2-scripts/` - V2 reference scripts (111 scripts, read-only)
-- `archive-v1/` - V1 code (preserved, not functional)
 
 ## Key Technical Information
 
@@ -198,6 +194,31 @@ Detects sample types by filename keywords:
 
 ## Development Principles
 
+### Commit Conventions
+
+This project uses **Conventional Commits** for automated versioning and changelog generation.
+
+**Format:** `<type>(<scope>): <description>`
+
+**Types:**
+- `feat` - New feature (minor version bump)
+- `fix` - Bug fix (patch version bump)
+- `docs` - Documentation only
+- `refactor` - Code refactoring
+- `test` - Tests
+- `chore` - Maintenance
+
+**Scopes:** `core`, `drum-rack`, `sampler`, `macro`, `cli`, `deps`
+
+**Examples:**
+```bash
+feat(drum-rack): add velocity layer support
+fix(core): handle empty XML elements
+docs: update API examples
+```
+
+**Breaking changes:** Add `!` after type: `feat(sampler)!: change default layout`
+
 ### Testing Philosophy
 
 This project prioritizes **production-proven code over extensive test coverage**.
@@ -352,15 +373,13 @@ This project prioritizes **production-proven code over extensive test coverage**
 
 - **[README.md](README.md)** - Main documentation
 - **[docs/CLI_GUIDE.md](docs/CLI_GUIDE.md)** - CLI reference
-- **[docs/api/](docs/api/)** - API documentation
 - **[examples/](examples/)** - Usage examples
-- **[docs/current-plan/V3_IMPLEMENTATION_PLAN.md](docs/current-plan/V3_IMPLEMENTATION_PLAN.md)** - Development history
+- **[CHANGELOG.md](CHANGELOG.md)** - Version history
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** - Contribution guide
 
 ## Version History
 
 - **V3.0.0** (Nov 2025) - Modern Python package, CLI, production-ready
-- **V2.0.0** (Nov 2024) - 111 production scripts
-- **V1.0.0** - Original proof-of-concept
 
 ## Notes
 

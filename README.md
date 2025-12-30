@@ -24,16 +24,16 @@ Modern Python library for programmatically creating and modifying Ableton Live d
 ### Installation
 
 ```bash
-# Install the package
+# Install with uv (recommended)
+uv add ableton-device-creator
+
+# Or with pip
 pip install ableton-device-creator
 
-# Or install from source
+# Development install
 git clone https://github.com/ben-juodvalkis/Ableton-Device-Creator.git
-cd "Ableton-Device-Creator"
-pip install -e .
-
-# Optional: Install CLI support
-pip install ableton-device-creator[cli]
+cd Ableton-Device-Creator
+uv sync --all-extras --dev
 ```
 
 ### Basic Usage (Python API)
@@ -221,11 +221,8 @@ Ableton-Device-Creator/
 │   ├── sampler-rack.adg            # Sampler template
 │   └── simpler-template.adv        # Simpler template
 │
-├── docs/                           # Documentation
-│   ├── CLI_GUIDE.md                # CLI reference
-│   └── current-plan/               # Development docs
-│
-└── archive-v2-scripts/             # V2 reference code
+└── docs/
+    └── CLI_GUIDE.md                # CLI reference
 ```
 
 ---
@@ -343,10 +340,11 @@ device = creator.from_sample(
 
 ## Requirements
 
-- **Python 3.8+**
+- **Python 3.10+**
 - **Core:** Zero dependencies (stdlib only)
-- **CLI:** `click>=8.0.0` (optional, install with `pip install ableton-device-creator[cli]`)
+- **CLI:** `click>=8.1.0` (optional)
 - **Ableton Live 11+** (for testing generated devices)
+- **Development:** [uv](https://docs.astral.sh/uv/) (recommended)
 
 ---
 
@@ -413,13 +411,32 @@ Original proof-of-concept (preserved in `archive-v1/`).
 ### Running Examples
 
 ```bash
-# Set PYTHONPATH
-export PYTHONPATH=src
+# With uv
+uv run python examples/drum_rack_example.py
+uv run python examples/sampler_example.py
 
-# Run examples
+# Or set PYTHONPATH
+export PYTHONPATH=src
 python3 examples/drum_rack_example.py
-python3 examples/sampler_example.py
-python3 examples/cli_demo.py
+```
+
+### Development
+
+```bash
+# Install with dev dependencies
+make dev
+
+# Run all checks
+make check
+
+# Run tests
+make test
+
+# Clean all cache/build files
+make clean-all
+
+# See all commands
+make help
 ```
 
 ### Testing Philosophy
@@ -436,20 +453,22 @@ This project prioritizes **production-proven code** over extensive test coverage
 ## Documentation
 
 - **[CLI Guide](docs/CLI_GUIDE.md)** - Complete CLI reference
-- **[CLAUDE.md](CLAUDE.md)** - Project context for AI assistants
 - **[Examples](examples/)** - Python API examples
-- **[V3 Implementation Plan](docs/current-plan/V3_IMPLEMENTATION_PLAN.md)** - Development roadmap
+- **[CHANGELOG](CHANGELOG.md)** - Version history
+- **[Contributing](CONTRIBUTING.md)** - Development guide
 
 ---
 
 ## Contributing
 
-Contributions welcome! Please:
+Contributions welcome! Please read our [Contributing Guide](CONTRIBUTING.md) for details.
 
-1. Test in Ableton Live (the ultimate validation)
-2. Add examples for new features
-3. Update documentation
-4. Keep zero-dependency policy for core
+**Quick Start:**
+1. Use [Conventional Commits](https://www.conventionalcommits.org/) for all commits
+2. Test in Ableton Live (the ultimate validation)
+3. Keep zero-dependency policy for core
+
+See [CHANGELOG.md](CHANGELOG.md) for version history
 
 ---
 

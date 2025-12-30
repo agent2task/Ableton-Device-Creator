@@ -7,10 +7,9 @@ This module provides tools for modifying existing drum racks:
 - Merge multiple racks
 """
 
+import logging
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Dict, List, Optional, Union
-import logging
 
 from ..core import decode_adg, encode_adg
 
@@ -32,7 +31,7 @@ class DrumRackModifier:
         >>> modifier.save("output.adg")
     """
 
-    def __init__(self, rack_path: Union[str, Path]):
+    def __init__(self, rack_path: str | Path):
         """
         Initialize modifier with drum rack.
 
@@ -49,17 +48,14 @@ class DrumRackModifier:
 
         # Statistics
         self.stats = {
-            'notes_remapped': 0,
-            'pads_found': 0,
-            'scroll_updated': False,
+            "notes_remapped": 0,
+            "pads_found": 0,
+            "scroll_updated": False,
         }
 
     def remap_notes(
-        self,
-        shift: int,
-        scroll_shift: int = 0,
-        clamp: bool = True
-    ) -> 'DrumRackModifier':
+        self, shift: int, scroll_shift: int = 0, clamp: bool = True
+    ) -> "DrumRackModifier":
         """
         Shift all MIDI note assignments by a specified amount.
 
@@ -85,53 +81,57 @@ class DrumRackModifier:
             >>> modifier.remap_notes(shift=28, scroll_shift=7)
         """
         # Find all drum pads
-        drum_pads = self.root.findall('.//DrumBranchPreset')
-        self.stats['pads_found'] = len(drum_pads)
+        drum_pads = self.root.findall(".//DrumBranchPreset")
+        self.stats["pads_found"] = len(drum_pads)
 
         logger.info(f"Found {len(drum_pads)} drum pads, shifting by {shift:+d}")
 
         # Shift MIDI notes for each pad
         changes = []
         for i, pad in enumerate(drum_pads):
-            zone_settings = pad.find('.//ZoneSettings/ReceivingNote')
+            zone_settings = pad.find(".//ZoneSettings/ReceivingNote")
             if zone_settings is not None:
-                old_note = int(zone_settings.get('Value'))
+                old_note = int(zone_settings.get("Value"))
                 new_note = old_note + shift
 
                 # Clamp to valid MIDI range if requested
                 if clamp:
                     if new_note < 0:
-                        logger.warning(f"Pad {i+1} note {old_note} + {shift} = {new_note} < 0, clamping to 0")
+                        logger.warning(
+                            f"Pad {i + 1} note {old_note} + {shift} = {new_note} < 0, clamping to 0"
+                        )
                         new_note = 0
                     elif new_note > 127:
-                        logger.warning(f"Pad {i+1} note {old_note} + {shift} = {new_note} > 127, clamping to 127")
+                        logger.warning(
+                            f"Pad {i + 1} note {old_note} + {shift} = {new_note} > 127, clamping to 127"
+                        )
                         new_note = 127
 
-                zone_settings.set('Value', str(new_note))
-                changes.append((i+1, old_note, new_note))
-                logger.debug(f"Pad {i+1}: MIDI {old_note} → {new_note}")
+                zone_settings.set("Value", str(new_note))
+                changes.append((i + 1, old_note, new_note))
+                logger.debug(f"Pad {i + 1}: MIDI {old_note} → {new_note}")
 
-        self.stats['notes_remapped'] = len(changes)
+        self.stats["notes_remapped"] = len(changes)
 
         # Shift the pad scroll position if requested
         if scroll_shift != 0:
-            scroll_elem = self.root.find('.//PadScrollPosition')
+            scroll_elem = self.root.find(".//PadScrollPosition")
             if scroll_elem is not None:
-                old_scroll = int(scroll_elem.get('Value'))
+                old_scroll = int(scroll_elem.get("Value"))
                 new_scroll = old_scroll + scroll_shift
 
                 # Clamp to reasonable range (0-127)
                 new_scroll = max(0, min(127, new_scroll))
 
-                scroll_elem.set('Value', str(new_scroll))
-                self.stats['scroll_updated'] = True
+                scroll_elem.set("Value", str(new_scroll))
+                self.stats["scroll_updated"] = True
                 logger.info(f"View scroll: {old_scroll} → {new_scroll}")
 
         logger.info(f"Remapped {len(changes)} pad MIDI notes")
 
         return self
 
-    def get_note_mappings(self) -> Dict[int, int]:
+    def get_note_mappings(self) -> dict[int, int]:
         """
         Get current MIDI note mappings.
 
@@ -142,18 +142,18 @@ class DrumRackModifier:
             >>> mappings = modifier.get_note_mappings()
             >>> print(f"Pad 1 responds to MIDI note {mappings[0]}")
         """
-        drum_pads = self.root.findall('.//DrumBranchPreset')
+        drum_pads = self.root.findall(".//DrumBranchPreset")
         mappings = {}
 
         for i, pad in enumerate(drum_pads):
-            zone_settings = pad.find('.//ZoneSettings/ReceivingNote')
+            zone_settings = pad.find(".//ZoneSettings/ReceivingNote")
             if zone_settings is not None:
-                note = int(zone_settings.get('Value'))
+                note = int(zone_settings.get("Value"))
                 mappings[i] = note
 
         return mappings
 
-    def set_note_mapping(self, pad_index: int, midi_note: int) -> 'DrumRackModifier':
+    def set_note_mapping(self, pad_index: int, midi_note: int) -> "DrumRackModifier":
         """
         Set MIDI note for a specific pad.
 
@@ -171,20 +171,20 @@ class DrumRackModifier:
         if not 0 <= midi_note <= 127:
             raise ValueError(f"MIDI note must be 0-127, got {midi_note}")
 
-        drum_pads = self.root.findall('.//DrumBranchPreset')
+        drum_pads = self.root.findall(".//DrumBranchPreset")
         if not 0 <= pad_index < len(drum_pads):
-            raise ValueError(f"Pad index must be 0-{len(drum_pads)-1}, got {pad_index}")
+            raise ValueError(f"Pad index must be 0-{len(drum_pads) - 1}, got {pad_index}")
 
         pad = drum_pads[pad_index]
-        zone_settings = pad.find('.//ZoneSettings/ReceivingNote')
+        zone_settings = pad.find(".//ZoneSettings/ReceivingNote")
         if zone_settings is not None:
-            old_note = int(zone_settings.get('Value'))
-            zone_settings.set('Value', str(midi_note))
+            old_note = int(zone_settings.get("Value"))
+            zone_settings.set("Value", str(midi_note))
             logger.info(f"Pad {pad_index}: MIDI {old_note} → {midi_note}")
 
         return self
 
-    def get_stats(self) -> Dict:
+    def get_stats(self) -> dict:
         """
         Get modification statistics.
 
@@ -197,7 +197,7 @@ class DrumRackModifier:
         """
         return self.stats.copy()
 
-    def save(self, output_path: Union[str, Path]) -> Path:
+    def save(self, output_path: str | Path) -> Path:
         """
         Save modified rack to file.
 
@@ -210,7 +210,7 @@ class DrumRackModifier:
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        xml_string = ET.tostring(self.root, encoding='unicode', xml_declaration=True)
+        xml_string = ET.tostring(self.root, encoding="unicode", xml_declaration=True)
         encode_adg(xml_string, output_path)
 
         logger.info(f"Saved modified rack to {output_path}")

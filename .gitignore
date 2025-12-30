@@ -4,11 +4,21 @@ __pycache__/
 *$py.class
 *.so
 .Python
-env/
-venv/
 *.egg-info/
 dist/
 build/
+*.egg
+.eggs/
+
+# Virtual environments
+env/
+venv/
+.venv/
+ENV/
+
+# uv
+.uv/
+uv.lock
 
 # IDEs
 .vscode/
@@ -42,7 +52,19 @@ temp*.adv
 # Coverage reports
 htmlcov/
 .coverage
+.coverage.*
 coverage.xml
+*.cover
+.hypothesis/
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+
+# Ruff
+.ruff_cache/
 
 # Node (if any JS utilities)
 node_modules/

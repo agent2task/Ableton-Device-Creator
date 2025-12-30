@@ -5,10 +5,9 @@ This module consolidates functionality from:
 - batch_add_transpose_mapping.py
 """
 
+import logging
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Dict, Union
-import logging
 
 from ..core import decode_adg, encode_adg
 
@@ -32,7 +31,7 @@ class TransposeMapper:
         >>> mapper.save("output.adg")
     """
 
-    def __init__(self, rack_path: Union[str, Path]):
+    def __init__(self, rack_path: str | Path):
         """
         Initialize transpose mapper with instrument rack.
 
@@ -49,17 +48,15 @@ class TransposeMapper:
 
         # Statistics
         self.stats = {
-            'transpose_params_found': 0,
-            'mappings_added': 0,
-            'mappings_already_exist': 0,
-            'macros_updated': 0
+            "transpose_params_found": 0,
+            "mappings_added": 0,
+            "mappings_already_exist": 0,
+            "macros_updated": 0,
         }
 
     def add_transpose_mapping(
-        self,
-        macro_index: int,
-        macro_value: float = 63.5
-    ) -> 'TransposeMapper':
+        self, macro_index: int, macro_value: float = 63.5
+    ) -> "TransposeMapper":
         """
         Add transpose-to-macro mappings to all MultiSampler/Simpler devices.
 
@@ -79,20 +76,20 @@ class TransposeMapper:
             raise ValueError(f"Macro value must be 0-127, got {macro_value}")
 
         # Find all TransposeKey parameters in MultiSampler/Simpler devices
-        transpose_keys = self.root.findall('.//TransposeKey')
-        self.stats['transpose_params_found'] = len(transpose_keys)
+        transpose_keys = self.root.findall(".//TransposeKey")
+        self.stats["transpose_params_found"] = len(transpose_keys)
 
         logger.info(f"Found {len(transpose_keys)} transpose parameters")
 
         for transpose_key in transpose_keys:
             # Check if KeyMidi already exists
-            existing_keymidi = transpose_key.find('KeyMidi')
+            existing_keymidi = transpose_key.find("KeyMidi")
 
             if existing_keymidi is not None:
                 # Check if it's mapped to our target macro
-                controller = existing_keymidi.find('NoteOrController')
-                if controller is not None and controller.get('Value') == str(macro_index):
-                    self.stats['mappings_already_exist'] += 1
+                controller = existing_keymidi.find("NoteOrController")
+                if controller is not None and controller.get("Value") == str(macro_index):
+                    self.stats["mappings_already_exist"] += 1
                     continue
 
             # Add KeyMidi mapping
@@ -101,18 +98,20 @@ class TransposeMapper:
             # Find insertion point (after LomId)
             lom_id_index = None
             for i, child in enumerate(transpose_key):
-                if child.tag == 'LomId':
+                if child.tag == "LomId":
                     lom_id_index = i
                     break
 
             if lom_id_index is not None:
                 transpose_key.insert(lom_id_index + 1, keymidi)
-                self.stats['mappings_added'] += 1
+                self.stats["mappings_added"] += 1
 
         # Update macro settings in the parent instrument rack
         self._update_macro_settings(macro_index, macro_value)
 
-        logger.info(f"Added {self.stats['mappings_added']} transpose mappings to Macro {macro_index + 1}")
+        logger.info(
+            f"Added {self.stats['mappings_added']} transpose mappings to Macro {macro_index + 1}"
+        )
 
         return self
 
@@ -126,14 +125,14 @@ class TransposeMapper:
         Returns:
             KeyMidi element ready to insert into parameter
         """
-        keymidi = ET.Element('KeyMidi')
-        ET.SubElement(keymidi, 'PersistentKeyString').set('Value', '')
-        ET.SubElement(keymidi, 'IsNote').set('Value', 'false')
-        ET.SubElement(keymidi, 'Channel').set('Value', '16')
-        ET.SubElement(keymidi, 'NoteOrController').set('Value', str(macro_index))
-        ET.SubElement(keymidi, 'LowerRangeNote').set('Value', '-1')
-        ET.SubElement(keymidi, 'UpperRangeNote').set('Value', '-1')
-        ET.SubElement(keymidi, 'ControllerMapMode').set('Value', '0')
+        keymidi = ET.Element("KeyMidi")
+        ET.SubElement(keymidi, "PersistentKeyString").set("Value", "")
+        ET.SubElement(keymidi, "IsNote").set("Value", "false")
+        ET.SubElement(keymidi, "Channel").set("Value", "16")
+        ET.SubElement(keymidi, "NoteOrController").set("Value", str(macro_index))
+        ET.SubElement(keymidi, "LowerRangeNote").set("Value", "-1")
+        ET.SubElement(keymidi, "UpperRangeNote").set("Value", "-1")
+        ET.SubElement(keymidi, "ControllerMapMode").set("Value", "0")
         return keymidi
 
     def _update_macro_settings(self, macro_index: int, macro_value: float) -> None:
@@ -145,23 +144,23 @@ class TransposeMapper:
             macro_value: Macro value (0-127)
         """
         # Find MacroControls and MacroDefaults
-        macro_control_path = f'.//MacroControls.{macro_index}'
-        macro_default_path = f'.//MacroDefaults.{macro_index}'
+        macro_control_path = f".//MacroControls.{macro_index}"
+        macro_default_path = f".//MacroDefaults.{macro_index}"
 
         macro_control = self.root.find(macro_control_path)
         if macro_control is not None:
-            manual = macro_control.find('Manual')
+            manual = macro_control.find("Manual")
             if manual is not None:
                 # Set to specified value (default 63.5 = center = 0 transpose)
-                manual.set('Value', str(macro_value))
-                self.stats['macros_updated'] += 1
+                manual.set("Value", str(macro_value))
+                self.stats["macros_updated"] += 1
 
         macro_default = self.root.find(macro_default_path)
         if macro_default is not None:
             # Set to -1 to preserve current value on load
-            macro_default.set('Value', '-1')
+            macro_default.set("Value", "-1")
 
-    def get_stats(self) -> Dict:
+    def get_stats(self) -> dict:
         """
         Get mapping statistics.
 
@@ -174,7 +173,7 @@ class TransposeMapper:
         """
         return self.stats.copy()
 
-    def save(self, output_path: Union[str, Path]) -> Path:
+    def save(self, output_path: str | Path) -> Path:
         """
         Save rack with transpose mappings to file.
 
@@ -187,7 +186,7 @@ class TransposeMapper:
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
-        xml_string = ET.tostring(self.root, encoding='unicode', xml_declaration=True)
+        xml_string = ET.tostring(self.root, encoding="unicode", xml_declaration=True)
         encode_adg(xml_string, output_path)
 
         logger.info(f"Saved rack with transpose mappings to {output_path}")

@@ -1,17 +1,15 @@
 """DrumRackCreator class for creating drum racks from samples."""
 
-from pathlib import Path
-from typing import Dict, List, Optional, Union
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from ..core import decode_adg, encode_adg
 from .sample_utils import (
-    categorize_samples,
     categorize_by_folder,
-    validate_samples,
+    categorize_samples,
     sort_samples_natural,
+    validate_samples,
 )
-
 
 # MIDI note mapping for drum pads (C1-G3, 32 pads)
 DRUM_PAD_NOTES = list(range(36, 68))
@@ -33,7 +31,7 @@ class DrumRackCreator:
         PosixPath('output/MyRack.adg')
     """
 
-    def __init__(self, template: Union[str, Path]):
+    def __init__(self, template: str | Path):
         """
         Initialize creator with template ADG file.
 
@@ -49,8 +47,8 @@ class DrumRackCreator:
 
     def from_folder(
         self,
-        samples_dir: Union[str, Path],
-        output: Optional[Union[str, Path]] = None,
+        samples_dir: str | Path,
+        output: str | Path | None = None,
         categorize: bool = False,
         recursive: bool = True,
         max_samples: int = 32,
@@ -118,8 +116,8 @@ class DrumRackCreator:
 
     def from_categorized_folders(
         self,
-        samples_dir: Union[str, Path],
-        output: Optional[Union[str, Path]] = None,
+        samples_dir: str | Path,
+        output: str | Path | None = None,
         layout: str = "standard",
     ) -> Path:
         """
@@ -165,9 +163,9 @@ class DrumRackCreator:
         # Build sample list with specific note positions
         sample_list = [None] * 32  # Initialize with None
 
-        print(f"Organizing samples by category:")
+        print("Organizing samples by category:")
         for category, samples in categorized.items():
-            if category == 'uncategorized' or not samples:
+            if category == "uncategorized" or not samples:
                 continue
 
             samples = validate_samples(samples)
@@ -182,7 +180,9 @@ class DrumRackCreator:
                 for i, sample in enumerate(samples[:4]):
                     if pad_index + i < 32:
                         sample_list[pad_index + i] = str(sample.absolute())
-                        print(f"  {category}: {sample.name} → Pad {pad_index + i + 1} (Note {start_note + i})")
+                        print(
+                            f"  {category}: {sample.name} → Pad {pad_index + i + 1} (Note {start_note + i})"
+                        )
 
         # Remove trailing Nones
         while sample_list and sample_list[-1] is None:
@@ -200,11 +200,11 @@ class DrumRackCreator:
 
         return result
 
-    def _get_all_samples(self, folder: Path, recursive: bool) -> List[Path]:
+    def _get_all_samples(self, folder: Path, recursive: bool) -> list[Path]:
         """Get all audio samples from folder."""
         from .sample_utils import SUPPORTED_AUDIO_FORMATS
 
-        pattern = '**/*' if recursive else '*'
+        pattern = "**/*" if recursive else "*"
         samples = []
 
         for ext in SUPPORTED_AUDIO_FORMATS:
@@ -213,9 +213,9 @@ class DrumRackCreator:
 
         return samples
 
-    def _flatten_categories(self, categorized: Dict[str, List[Path]]) -> List[Path]:
+    def _flatten_categories(self, categorized: dict[str, list[Path]]) -> list[Path]:
         """Flatten categorized samples to single list, prioritizing common categories."""
-        priority_order = ['kick', 'snare', 'hat', 'clap', 'tom', 'cymbal', 'perc', 'shaker']
+        priority_order = ["kick", "snare", "hat", "clap", "tom", "cymbal", "perc", "shaker"]
 
         flat = []
 
@@ -226,49 +226,49 @@ class DrumRackCreator:
 
         # Add remaining categories
         for cat, samples in categorized.items():
-            if cat not in priority_order and cat != 'uncategorized':
+            if cat not in priority_order and cat != "uncategorized":
                 flat.extend(samples)
 
         # Add uncategorized last
-        if 'uncategorized' in categorized:
-            flat.extend(categorized['uncategorized'])
+        if "uncategorized" in categorized:
+            flat.extend(categorized["uncategorized"])
 
         return flat
 
-    def _get_note_layout(self, layout: str) -> Dict[str, int]:
+    def _get_note_layout(self, layout: str) -> dict[str, int]:
         """Get MIDI note layout for categories."""
         layouts = {
-            'standard': {
-                'kick': 36,      # C1
-                'snare': 40,     # E1
-                'clap': 39,      # D#1
-                'hat': 42,       # F#1
-                'open_hat': 46,  # A#1
-                'tom': 48,       # C2
-                'cymbal': 49,    # C#2
-                'perc': 56,      # G#2
-                'shaker': 60,    # C3
+            "standard": {
+                "kick": 36,  # C1
+                "snare": 40,  # E1
+                "clap": 39,  # D#1
+                "hat": 42,  # F#1
+                "open_hat": 46,  # A#1
+                "tom": 48,  # C2
+                "cymbal": 49,  # C#2
+                "perc": 56,  # G#2
+                "shaker": 60,  # C3
             },
-            '808': {
-                'kick': 36,      # C1
-                'snare': 38,     # D1
-                'clap': 39,      # D#1
-                'hat': 42,       # F#1
-                'open_hat': 46,  # A#1
-                'tom': 45,       # A1
-                'cymbal': 51,    # D#2
-                'perc': 60,      # C3
+            "808": {
+                "kick": 36,  # C1
+                "snare": 38,  # D1
+                "clap": 39,  # D#1
+                "hat": 42,  # F#1
+                "open_hat": 46,  # A#1
+                "tom": 45,  # A1
+                "cymbal": 51,  # D#2
+                "perc": 60,  # C3
             },
-            'percussion': {
-                'perc': 36,
-                'shaker': 44,
-                'tom': 48,
-                'cymbal': 52,
-            }
+            "percussion": {
+                "perc": 36,
+                "shaker": 44,
+                "tom": 48,
+                "cymbal": 52,
+            },
         }
-        return layouts.get(layout, layouts['standard'])
+        return layouts.get(layout, layouts["standard"])
 
-    def _transform_drum_rack(self, xml_content: str, sample_paths: List[str]) -> str:
+    def _transform_drum_rack(self, xml_content: str, sample_paths: list[str]) -> str:
         """
         Transform drum rack XML by replacing sample paths.
 
@@ -288,7 +288,7 @@ class DrumRackCreator:
             # Sort by MIDI note DESCENDING (Ableton has highest note at pad 0)
             drum_pads.sort(
                 key=lambda pad: int(pad.find(".//ZoneSettings/ReceivingNote").get("Value")),
-                reverse=True
+                reverse=True,
             )
 
             replaced_count = 0
@@ -314,22 +314,22 @@ class DrumRackCreator:
                         # Update absolute path
                         path_elem = file_ref.find("Path")
                         if path_elem is not None:
-                            path_elem.set('Value', sample_path)
+                            path_elem.set("Value", sample_path)
 
                             # Update relative path
                             rel_path_elem = file_ref.find("RelativePath")
                             if rel_path_elem is not None:
                                 # Keep last 3 path components
-                                path_parts = sample_path.split('/')
-                                new_rel_path = "../../" + '/'.join(path_parts[-3:])
-                                rel_path_elem.set('Value', new_rel_path)
+                                path_parts = sample_path.split("/")
+                                new_rel_path = "../../" + "/".join(path_parts[-3:])
+                                rel_path_elem.set("Value", new_rel_path)
 
                             replaced_count += 1
 
             print(f"  Replaced {replaced_count} sample reference(s)")
 
             # Convert back to string
-            return ET.tostring(root, encoding='unicode', xml_declaration=True)
+            return ET.tostring(root, encoding="unicode", xml_declaration=True)
 
         except Exception as e:
             raise Exception(f"Error transforming drum rack XML: {e}") from e

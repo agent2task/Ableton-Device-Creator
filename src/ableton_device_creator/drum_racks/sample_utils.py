@@ -1,75 +1,74 @@
 """Sample file categorization and organization utilities."""
 
-from pathlib import Path
-from typing import Dict, List, Optional, Set
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass
 class SampleCategory:
     """Sample category definition."""
+
     name: str
-    keywords: List[str]
-    aliases: List[str]
+    keywords: list[str]
+    aliases: list[str]
 
 
 # Standard drum sample categories
 DRUM_CATEGORIES = {
-    'kick': SampleCategory(
-        name='kick',
-        keywords=['kick', 'bd', 'bassdrum', 'bass drum', 'kck', 'bass_drum'],
-        aliases=['kicks', 'kick_drum']
+    "kick": SampleCategory(
+        name="kick",
+        keywords=["kick", "bd", "bassdrum", "bass drum", "kck", "bass_drum"],
+        aliases=["kicks", "kick_drum"],
     ),
-    'snare': SampleCategory(
-        name='snare',
-        keywords=['snare', 'sd', 'snr', 'snare_drum'],
-        aliases=['snares']
+    "snare": SampleCategory(
+        name="snare", keywords=["snare", "sd", "snr", "snare_drum"], aliases=["snares"]
     ),
-    'hat': SampleCategory(
-        name='hat',
-        keywords=['hat', 'hh', 'hihat', 'hi-hat', 'hi hat', 'hi_hat', 'closedhat', 'closedhh'],
-        aliases=['hats', 'hihat']
+    "hat": SampleCategory(
+        name="hat",
+        keywords=["hat", "hh", "hihat", "hi-hat", "hi hat", "hi_hat", "closedhat", "closedhh"],
+        aliases=["hats", "hihat"],
     ),
-    'clap': SampleCategory(
-        name='clap',
-        keywords=['clap', 'cp', 'handclap', 'hand_clap'],
-        aliases=['claps']
+    "clap": SampleCategory(
+        name="clap", keywords=["clap", "cp", "handclap", "hand_clap"], aliases=["claps"]
     ),
-    'tom': SampleCategory(
-        name='tom',
-        keywords=['tom', 'tm', 'lowtom', 'midtom', 'hightom', 'low_tom', 'mid_tom', 'high_tom'],
-        aliases=['toms']
+    "tom": SampleCategory(
+        name="tom",
+        keywords=["tom", "tm", "lowtom", "midtom", "hightom", "low_tom", "mid_tom", "high_tom"],
+        aliases=["toms"],
     ),
-    'cymbal': SampleCategory(
-        name='cymbal',
-        keywords=['cymbal', 'cym', 'crash', 'ride', 'splash'],
-        aliases=['cymbals']
+    "cymbal": SampleCategory(
+        name="cymbal", keywords=["cymbal", "cym", "crash", "ride", "splash"], aliases=["cymbals"]
     ),
-    'perc': SampleCategory(
-        name='perc',
-        keywords=['perc', 'percussion', 'shaker', 'conga', 'bongo', 'cowbell', 'tambourine', 'wood'],
-        aliases=['percussion', 'percs']
+    "perc": SampleCategory(
+        name="perc",
+        keywords=[
+            "perc",
+            "percussion",
+            "shaker",
+            "conga",
+            "bongo",
+            "cowbell",
+            "tambourine",
+            "wood",
+        ],
+        aliases=["percussion", "percs"],
     ),
-    'shaker': SampleCategory(
-        name='shaker',
-        keywords=['shaker', 'shake', 'maracas'],
-        aliases=['shakers']
+    "shaker": SampleCategory(
+        name="shaker", keywords=["shaker", "shake", "maracas"], aliases=["shakers"]
     ),
-    'open_hat': SampleCategory(
-        name='open_hat',
-        keywords=['openhh', 'open_hh', 'openhat', 'open_hat', 'open hat', 'oh'],
-        aliases=['open_hats']
+    "open_hat": SampleCategory(
+        name="open_hat",
+        keywords=["openhh", "open_hh", "openhat", "open_hat", "open hat", "oh"],
+        aliases=["open_hats"],
     ),
 }
 
-SUPPORTED_AUDIO_FORMATS = {'.wav', '.aif', '.aiff', '.flac', '.mp3'}
+SUPPORTED_AUDIO_FORMATS = {".wav", ".aif", ".aiff", ".flac", ".mp3"}
 
 
 def categorize_samples(
-    folder_path: Path,
-    categories: Optional[Dict[str, SampleCategory]] = None,
-    recursive: bool = True
-) -> Dict[str, List[Path]]:
+    folder_path: Path, categories: dict[str, SampleCategory] | None = None, recursive: bool = True
+) -> dict[str, list[Path]]:
     """
     Categorize audio samples by type based on filename.
 
@@ -82,8 +81,8 @@ def categorize_samples(
         Dictionary mapping category name to list of sample paths
 
     Example:
-        >>> samples = categorize_samples(Path('/samples'))
-        >>> samples['kick']
+        >>> samples = categorize_samples(Path("/samples"))
+        >>> samples["kick"]
         [Path('/samples/Kick_01.wav'), Path('/samples/BD_heavy.wav')]
     """
     if categories is None:
@@ -98,11 +97,11 @@ def categorize_samples(
         raise ValueError(f"Path is not a directory: {folder_path}")
 
     # Initialize result dict
-    result = {cat: [] for cat in categories.keys()}
-    result['uncategorized'] = []
+    result = {cat: [] for cat in categories}
+    result["uncategorized"] = []
 
     # Find all audio files
-    pattern = '**/*' if recursive else '*'
+    pattern = "**/*" if recursive else "*"
     audio_files = []
 
     for ext in SUPPORTED_AUDIO_FORMATS:
@@ -123,15 +122,14 @@ def categorize_samples(
                 break
 
         if not categorized:
-            result['uncategorized'].append(file_path)
+            result["uncategorized"].append(file_path)
 
     return result
 
 
 def categorize_by_folder(
-    folder_path: Path,
-    categories: Optional[Dict[str, SampleCategory]] = None
-) -> Dict[str, List[Path]]:
+    folder_path: Path, categories: dict[str, SampleCategory] | None = None
+) -> dict[str, list[Path]]:
     """
     Categorize samples by their parent folder name.
 
@@ -150,8 +148,8 @@ def categorize_by_folder(
         categories = DRUM_CATEGORIES
 
     folder_path = Path(folder_path)
-    result = {cat: [] for cat in categories.keys()}
-    result['uncategorized'] = []
+    result = {cat: [] for cat in categories}
+    result["uncategorized"] = []
 
     # Look for subfolders that match category names
     for subfolder in folder_path.iterdir():
@@ -176,12 +174,12 @@ def categorize_by_folder(
         if not categorized:
             # Add to uncategorized
             for ext in SUPPORTED_AUDIO_FORMATS:
-                result['uncategorized'].extend(subfolder.glob(f"*{ext}"))
+                result["uncategorized"].extend(subfolder.glob(f"*{ext}"))
 
     return result
 
 
-def validate_samples(samples: List[Path]) -> List[Path]:
+def validate_samples(samples: list[Path]) -> list[Path]:
     """
     Validate sample files exist and are readable.
 
@@ -206,7 +204,7 @@ def validate_samples(samples: List[Path]) -> List[Path]:
     return valid
 
 
-def detect_velocity_layers(samples: List[Path]) -> Dict[str, List[Path]]:
+def detect_velocity_layers(samples: list[Path]) -> dict[str, list[Path]]:
     """
     Detect velocity layers in sample filenames.
 
@@ -221,29 +219,29 @@ def detect_velocity_layers(samples: List[Path]) -> Dict[str, List[Path]]:
     Returns:
         Dict mapping velocity layer name to samples
     """
-    layers: Dict[str, List[Path]] = {}
+    layers: dict[str, list[Path]] = {}
 
     for sample in samples:
         stem = sample.stem.lower()
         layer_name = "default"
 
         # Pattern 1: _v1, _v2, etc.
-        if '_v' in stem:
-            parts = stem.split('_v')
+        if "_v" in stem:
+            parts = stem.split("_v")
             if len(parts) > 1:
-                layer = parts[1].split('_')[0]
+                layer = parts[1].split("_")[0]
                 if layer.isdigit():
                     layer_name = f"velocity_{layer}"
 
         # Pattern 2: _soft, _med, _hard
-        elif any(x in stem for x in ['soft', 'med', 'medium', 'hard', 'loud']):
-            for keyword in ['soft', 'med', 'medium', 'hard', 'loud']:
+        elif any(x in stem for x in ["soft", "med", "medium", "hard", "loud"]):
+            for keyword in ["soft", "med", "medium", "hard", "loud"]:
                 if keyword in stem:
                     layer_name = keyword
                     break
 
         # Pattern 3: _01, _02, _03 at the end
-        elif stem[-3:].startswith('_') and stem[-2:].isdigit():
+        elif stem[-3:].startswith("_") and stem[-2:].isdigit():
             layer = stem[-2:]
             layer_name = f"layer_{layer}"
 
@@ -254,7 +252,7 @@ def detect_velocity_layers(samples: List[Path]) -> Dict[str, List[Path]]:
     return layers
 
 
-def sort_samples_natural(samples: List[Path]) -> List[Path]:
+def sort_samples_natural(samples: list[Path]) -> list[Path]:
     """
     Sort samples using natural sorting (handles numbers correctly).
 
@@ -270,9 +268,9 @@ def sort_samples_natural(samples: List[Path]) -> List[Path]:
     """
     import re
 
-    def natural_key(path: Path) -> List:
+    def natural_key(path: Path) -> list:
         """Convert filename to list of strings and numbers for sorting."""
-        parts = re.split(r'(\d+)', path.stem.lower())
+        parts = re.split(r"(\d+)", path.stem.lower())
         return [int(part) if part.isdigit() else part for part in parts]
 
     return sorted(samples, key=natural_key)

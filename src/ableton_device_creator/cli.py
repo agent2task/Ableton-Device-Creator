@@ -6,7 +6,6 @@ Provides commands for creating and modifying Ableton Live devices from the termi
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 try:
     import click
@@ -15,14 +14,13 @@ except ImportError:
     sys.exit(1)
 
 from . import __version__
-from .drum_racks import DrumRackCreator, DrumRackModifier
-from .sampler import SamplerCreator, SimplerCreator
-from .macro_mapping import DrumPadColorMapper
 from .core import decode_adg, encode_adg
-
+from .drum_racks import DrumRackCreator, DrumRackModifier
+from .macro_mapping import DrumPadColorMapper
+from .sampler import SamplerCreator, SimplerCreator
 
 # Global options
-CONTEXT_SETTINGS = dict(help_option_names=["-h", "--help"])
+CONTEXT_SETTINGS = {"help_option_names": ["-h", "--help"]}
 
 
 @click.group(context_settings=CONTEXT_SETTINGS)
@@ -150,9 +148,7 @@ def drum_rack_create(samples_dir, output, template, layout, categorize, recursiv
 
 @drum_rack.command(name="color")
 @click.argument("device", type=click.Path(exists=True))
-@click.option(
-    "-o", "--output", type=click.Path(), help="Output file (default: overwrite input)"
-)
+@click.option("-o", "--output", type=click.Path(), help="Output file (default: overwrite input)")
 def drum_rack_color(device, output):
     """
     Apply color coding to drum rack pads.
@@ -195,12 +191,8 @@ def drum_rack_color(device, output):
 
 @drum_rack.command(name="remap")
 @click.argument("device", type=click.Path(exists=True))
-@click.option(
-    "-s", "--shift", type=int, required=True, help="Semitones to shift MIDI notes"
-)
-@click.option(
-    "-o", "--output", type=click.Path(), help="Output file (default: overwrite input)"
-)
+@click.option("-s", "--shift", type=int, required=True, help="Semitones to shift MIDI notes")
+@click.option("-o", "--output", type=click.Path(), help="Output file (default: overwrite input)")
 @click.option(
     "--scroll-shift",
     type=int,
@@ -446,10 +438,7 @@ def util_decode(file, output):
     """
     file_path = Path(file)
 
-    if output is None:
-        output = file_path.with_suffix(".xml")
-    else:
-        output = Path(output)
+    output = file_path.with_suffix(".xml") if output is None else Path(output)
 
     click.echo(f"Decoding: {file_path}")
 
@@ -517,20 +506,18 @@ def util_info(file):
         # Basic stats
         click.echo(f"  Compressed size: {file_path.stat().st_size / 1024:.1f} KB")
         click.echo(f"  Uncompressed size: {len(xml_content) / 1024:.1f} KB")
-        click.echo(
-            f"  Compression ratio: {file_path.stat().st_size / len(xml_content):.1%}"
-        )
+        click.echo(f"  Compression ratio: {file_path.stat().st_size / len(xml_content):.1%}")
 
         # Detect device type
         xml_str = xml_content.decode("utf-8")
         if "DrumGroupDevice" in xml_str:
-            click.echo(f"  Type: Drum Rack")
+            click.echo("  Type: Drum Rack")
         elif "MultiSampler" in xml_str:
-            click.echo(f"  Type: Multi-Sampler / Simpler")
+            click.echo("  Type: Multi-Sampler / Simpler")
         elif "InstrumentGroupDevice" in xml_str:
-            click.echo(f"  Type: Instrument Rack")
+            click.echo("  Type: Instrument Rack")
         else:
-            click.echo(f"  Type: Unknown")
+            click.echo("  Type: Unknown")
 
         # Count samples
         sample_count = xml_str.count("<SampleRef>")

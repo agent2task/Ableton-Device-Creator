@@ -1,9 +1,8 @@
 """SamplerCreator class for creating Multi-Sampler instruments."""
 
-from pathlib import Path
-from typing import Dict, List, Optional, Union
-import xml.etree.ElementTree as ET
 import logging
+import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from ..core import decode_adg, encode_adg
 
@@ -29,7 +28,7 @@ class SamplerCreator:
         >>> sampler = creator.from_folder("/samples", output="MySampler.adg")
     """
 
-    def __init__(self, template: Union[str, Path]):
+    def __init__(self, template: str | Path):
         """
         Initialize creator with template.
 
@@ -45,8 +44,8 @@ class SamplerCreator:
 
     def from_folder(
         self,
-        samples_dir: Union[str, Path],
-        output: Optional[Union[str, Path]] = None,
+        samples_dir: str | Path,
+        output: str | Path | None = None,
         layout: str = "chromatic",
         samples_per_instrument: int = 32,
     ) -> Path:
@@ -106,8 +105,8 @@ class SamplerCreator:
 
     def from_samples_list(
         self,
-        samples: List[Union[str, Path]],
-        output: Union[str, Path],
+        samples: list[str | Path],
+        output: str | Path,
         layout: str = "chromatic",
     ) -> Path:
         """
@@ -149,23 +148,21 @@ class SamplerCreator:
         # Save
         return encode_adg(transformed_xml, output)
 
-    def _get_samples(self, folder: Path) -> List[Path]:
+    def _get_samples(self, folder: Path) -> list[Path]:
         """Get all valid audio samples from folder."""
-        valid_extensions = {'.wav', '.aif', '.aiff', '.flac', '.mp3'}
+        valid_extensions = {".wav", ".aif", ".aiff", ".flac", ".mp3"}
         samples = []
 
         for ext in valid_extensions:
-            samples.extend(folder.glob(f'*{ext}'))
-            samples.extend(folder.glob(f'*{ext.upper()}'))
+            samples.extend(folder.glob(f"*{ext}"))
+            samples.extend(folder.glob(f"*{ext.upper()}"))
 
         # Sort naturally
         samples.sort(key=lambda p: p.name.lower())
 
         return samples
 
-    def _create_chromatic_mapping(
-        self, xml_content: bytes, samples: List[Path]
-    ) -> bytes:
+    def _create_chromatic_mapping(self, xml_content: bytes, samples: list[Path]) -> bytes:
         """
         Create chromatic key mapping (samples mapped chromatically).
 
@@ -212,9 +209,9 @@ class SamplerCreator:
             new_parts.append(part)
             logger.debug(f"Mapped {sample_path.name} to note {midi_note}")
 
-        return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+        return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
-    def _create_drum_mapping(self, xml_content: bytes, samples: List[Path]) -> bytes:
+    def _create_drum_mapping(self, xml_content: bytes, samples: list[Path]) -> bytes:
         """
         Create drum-style mapping (8 kicks, 8 snares, 8 hats, 8 perc).
 
@@ -247,7 +244,6 @@ class SamplerCreator:
         new_parts = ET.SubElement(sample_map, "SampleParts")
 
         # Map samples in groups of 8
-        group_size = 8
         for i, sample_path in enumerate(samples[:32]):
             midi_note = i  # 0-31
             part = self._create_sample_part(
@@ -260,11 +256,9 @@ class SamplerCreator:
             new_parts.append(part)
             logger.debug(f"Mapped {sample_path.name} to note {midi_note}")
 
-        return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+        return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
-    def _create_percussion_mapping(
-        self, xml_content: bytes, samples: List[Path]
-    ) -> bytes:
+    def _create_percussion_mapping(self, xml_content: bytes, samples: list[Path]) -> bytes:
         """
         Create percussion mapping (similar to chromatic but starting at C1).
 
@@ -310,7 +304,7 @@ class SamplerCreator:
             new_parts.append(part)
             logger.debug(f"Mapped {sample_path.name} to note {midi_note}")
 
-        return ET.tostring(root, encoding='utf-8', xml_declaration=True)
+        return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
     def _create_sample_part(
         self,
@@ -459,7 +453,7 @@ class SamplerCreator:
         last_mod.set("Value", "0")
 
         # SourceContext
-        source_context = ET.SubElement(sample_ref, "SourceContext")
+        ET.SubElement(sample_ref, "SourceContext")
 
         # SampleUsageHint
         usage_hint = ET.SubElement(sample_ref, "SampleUsageHint")

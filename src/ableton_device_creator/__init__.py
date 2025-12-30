@@ -41,27 +41,27 @@ from .core import decode_adg, decode_adv, encode_adg, encode_adv
 # Drum rack creation
 from .drum_racks import DrumRackCreator, DrumRackModifier
 
+# Macro mapping
+from .macro_mapping import DRUM_COLORS, DrumPadColorMapper, TransposeMapper
+
 # Sampler creation
 from .sampler import SamplerCreator, SimplerCreator
 
-# Macro mapping
-from .macro_mapping import DrumPadColorMapper, TransposeMapper, DRUM_COLORS
-
 __all__ = [
-    "__version__",
-    # Core
-    "decode_adg",
-    "decode_adv",
-    "encode_adg",
-    "encode_adv",
+    "DRUM_COLORS",
+    # Macro Mapping
+    "DrumPadColorMapper",
     # Drum Racks
     "DrumRackCreator",
     "DrumRackModifier",
     # Sampler
     "SamplerCreator",
     "SimplerCreator",
-    # Macro Mapping
-    "DrumPadColorMapper",
     "TransposeMapper",
-    "DRUM_COLORS",
+    "__version__",
+    # Core
+    "decode_adg",
+    "decode_adv",
+    "encode_adg",
+    "encode_adv",
 ]

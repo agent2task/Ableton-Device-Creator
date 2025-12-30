@@ -1,9 +1,8 @@
 """SimplerCreator class for creating individual Simpler devices."""
 
-from pathlib import Path
-from typing import List, Optional, Union
-import xml.etree.ElementTree as ET
 import logging
+import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from ..core import decode_adg, encode_adg
 
@@ -25,7 +24,7 @@ class SimplerCreator:
         >>> creator.from_folder("/samples", output_folder="output/simplers/")
     """
 
-    def __init__(self, template: Union[str, Path]):
+    def __init__(self, template: str | Path):
         """
         Initialize creator with template.
 
@@ -41,10 +40,10 @@ class SimplerCreator:
 
     def from_folder(
         self,
-        samples_dir: Union[str, Path],
-        output_folder: Optional[Union[str, Path]] = None,
+        samples_dir: str | Path,
+        output_folder: str | Path | None = None,
         recursive: bool = False,
-    ) -> List[Path]:
+    ) -> list[Path]:
         """
         Create individual Simpler devices for each sample in folder.
 
@@ -91,9 +90,7 @@ class SimplerCreator:
         logger.info(f"Created {len(created_files)} Simpler devices in {output_folder}")
         return created_files
 
-    def from_sample(
-        self, sample_path: Union[str, Path], output: Union[str, Path]
-    ) -> Path:
+    def from_sample(self, sample_path: str | Path, output: str | Path) -> Path:
         """
         Create a Simpler device from a single sample.
 
@@ -128,19 +125,16 @@ class SimplerCreator:
 
         return result
 
-    def _get_samples(self, folder: Path, recursive: bool = False) -> List[Path]:
+    def _get_samples(self, folder: Path, recursive: bool = False) -> list[Path]:
         """Get all valid audio samples from folder."""
-        valid_extensions = {'.wav', '.aif', '.aiff', '.flac', '.mp3'}
+        valid_extensions = {".wav", ".aif", ".aiff", ".flac", ".mp3"}
         samples = []
 
-        if recursive:
-            pattern = '**/*'
-        else:
-            pattern = '*'
+        pattern = "**/*" if recursive else "*"
 
         for ext in valid_extensions:
-            samples.extend(folder.glob(f'{pattern}{ext}'))
-            samples.extend(folder.glob(f'{pattern}{ext.upper()}'))
+            samples.extend(folder.glob(f"{pattern}{ext}"))
+            samples.extend(folder.glob(f"{pattern}{ext.upper()}"))
 
         # Sort naturally
         samples.sort(key=lambda p: p.name.lower())
@@ -297,7 +291,7 @@ class SimplerCreator:
         last_mod_date.set("Value", "0")
 
         # Add SourceContext
-        source_context = ET.SubElement(sample_ref, "SourceContext")
+        ET.SubElement(sample_ref, "SourceContext")
 
         # Add SampleUsageHint
         sample_usage_hint = ET.SubElement(sample_ref, "SampleUsageHint")
@@ -320,7 +314,7 @@ class SimplerCreator:
         # Convert back to bytes with XML declaration
         return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
-    def get_sample_info(self, adv_file: Union[str, Path]) -> dict:
+    def get_sample_info(self, adv_file: str | Path) -> dict:
         """
         Get information about the sample in a Simpler device.
 
@@ -332,7 +326,7 @@ class SimplerCreator:
 
         Example:
             >>> info = creator.get_sample_info("kick.adv")
-            >>> print(info['sample_path'])
+            >>> print(info["sample_path"])
             /samples/kick.wav
         """
         adv_file = Path(adv_file)
