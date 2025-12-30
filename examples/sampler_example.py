@@ -1,265 +1,108 @@
 #!/usr/bin/env python3
-"""
-Sampler Creation Examples
+"""Sampler and Simpler device creation examples."""
 
-This script demonstrates how to create Multi-Sampler instruments and Simpler devices
-using the ableton_device_creator library.
-"""
-
-from pathlib import Path
 import sys
+from pathlib import Path
 
-# Add src to path for local development
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 from ableton_device_creator.sampler import SamplerCreator, SimplerCreator
 
 
-def example_chromatic_sampler():
+def find_samples(min_count: int = 5) -> tuple[Path | None, list[Path]]:
+    """Find a folder with audio samples."""
+    locations = [
+        Path.home() / "Music/Native Instruments",
+        Path("/Library/Application Support/Native Instruments"),
+        Path.home() / "Documents/Ableton/User Library/Samples",
+        Path.home() / "Music",
+    ]
+    for base in locations:
+        if not base.exists():
+            continue
+        for folder in base.rglob("*"):
+            if folder.is_dir():
+                wav_files = list(folder.glob("*.wav"))[:10]
+                if len(wav_files) >= min_count:
+                    return folder, wav_files
+    return None, []
+
+
+def example_chromatic_sampler(samples: list[Path], template: Path, output_dir: Path):
     """Create a chromatic sampler instrument."""
-    print("=" * 60)
-    print("Example 1: Creating Chromatic Sampler")
-    print("=" * 60)
+    print("Creating Chromatic Sampler")
+    print("-" * 40)
 
-    # Use Native Instruments library samples (adjust path as needed)
-    samples_dir = Path.home() / "Music/Native Instruments/Sierra Grove/Samples/Kicks"
-    template = Path(__file__).parent.parent / "templates/sampler-rack.adg"
-
-    if not samples_dir.exists():
-        print(f"Samples directory not found: {samples_dir}")
-        print("Using test samples instead...")
-        samples_dir = Path(__file__).parent.parent / "test_samples"
-
-    if not template.exists():
-        print(f"Template not found: {template}")
-        return
-
-    # Create sampler
     creator = SamplerCreator(template=template)
+    output = output_dir / "chromatic_sampler.adg"
+    result = creator.from_samples_list(samples=samples[:10], output=output, layout="chromatic")
 
-    output = Path(__file__).parent.parent / "output/chromatic_kicks.adg"
-    result = creator.from_folder(
-        samples_dir=samples_dir,
-        output=output,
-        layout="chromatic",
-        samples_per_instrument=32,
-    )
-
-    print(f"✓ Created chromatic sampler: {result}")
-    print(f"  Maps up to 32 samples chromatically from C-2 upward")
+    print(f"Created: {result}")
+    print(f"Mapped {min(10, len(samples))} samples chromatically from C-2 upward")
     print()
 
 
-def example_drum_sampler():
-    """Create a drum-style sampler (8 kicks, 8 snares, etc.)."""
-    print("=" * 60)
-    print("Example 2: Creating Drum-Style Sampler")
-    print("=" * 60)
+def example_simpler_devices(samples: list[Path], template: Path, output_dir: Path):
+    """Create individual Simpler devices."""
+    print("Creating Simpler Devices")
+    print("-" * 40)
 
-    samples_dir = Path.home() / "Music/Native Instruments/Sierra Grove/Samples/Kicks"
-    template = Path(__file__).parent.parent / "templates/sampler-rack.adg"
-
-    if not samples_dir.exists():
-        print(f"Samples directory not found: {samples_dir}")
-        return
-
-    if not template.exists():
-        print(f"Template not found: {template}")
-        return
-
-    # Create drum-style sampler
-    creator = SamplerCreator(template=template)
-
-    output = Path(__file__).parent.parent / "output/drum_kicks.adg"
-    result = creator.from_folder(
-        samples_dir=samples_dir, output=output, layout="drum", samples_per_instrument=32
-    )
-
-    print(f"✓ Created drum-style sampler: {result}")
-    print(f"  Layout:")
-    print(f"    - Kicks: C-2 to G-2 (notes 0-7)")
-    print(f"    - Snares: G#-2 to D#-1 (notes 8-15)")
-    print(f"    - Hats: E-1 to B-1 (notes 16-23)")
-    print(f"    - Perc: C0 to G0 (notes 24-31)")
-    print()
-
-
-def example_percussion_sampler():
-    """Create a percussion sampler (starts at C1)."""
-    print("=" * 60)
-    print("Example 3: Creating Percussion Sampler")
-    print("=" * 60)
-
-    samples_dir = Path.home() / "Music/Native Instruments/Sierra Grove/Samples/Perc"
-    template = Path(__file__).parent.parent / "templates/sampler-rack.adg"
-
-    if not samples_dir.exists():
-        print(f"Samples directory not found: {samples_dir}")
-        return
-
-    if not template.exists():
-        print(f"Template not found: {template}")
-        return
-
-    # Create percussion sampler
-    creator = SamplerCreator(template=template)
-
-    output = Path(__file__).parent.parent / "output/percussion.adg"
-    result = creator.from_folder(
-        samples_dir=samples_dir, output=output, layout="percussion"
-    )
-
-    print(f"✓ Created percussion sampler: {result}")
-    print(f"  Maps samples chromatically starting from C1 (note 36)")
-    print()
-
-
-def example_simpler_batch():
-    """Create individual Simpler devices for each sample."""
-    print("=" * 60)
-    print("Example 4: Creating Simpler Devices (Batch)")
-    print("=" * 60)
-
-    samples_dir = Path.home() / "Music/Native Instruments/Sierra Grove/Samples/Kicks"
-    template = Path(__file__).parent.parent / "templates/simpler-template.adv"
-
-    if not samples_dir.exists():
-        print(f"Samples directory not found: {samples_dir}")
-        return
-
-    if not template.exists():
-        print(f"Template not found: {template}")
-        return
-
-    # Create Simpler devices
     creator = SimplerCreator(template=template)
+    output_folder = output_dir / "simplers"
+    output_folder.mkdir(exist_ok=True)
 
-    output_folder = Path(__file__).parent.parent / "output/kick_simplers"
-    created = creator.from_folder(samples_dir=samples_dir, output_folder=output_folder)
+    created = []
+    for sample in samples[:3]:
+        output_adv = output_folder / f"{sample.stem}.adv"
+        result = creator.from_sample(sample, output_adv)
+        created.append(result)
 
-    print(f"✓ Created {len(created)} Simpler devices in: {output_folder}")
-    print(f"  First few:")
-    for adv_file in created[:5]:
-        print(f"    - {adv_file.name}")
-    if len(created) > 5:
-        print(f"    ... and {len(created) - 5} more")
-    print()
+    print(f"Created {len(created)} Simpler devices:")
+    for adv in created:
+        print(f"  - {adv.name}")
 
-
-def example_simpler_single():
-    """Create a single Simpler device."""
-    print("=" * 60)
-    print("Example 5: Creating Single Simpler Device")
-    print("=" * 60)
-
-    # Find a sample
-    samples_dir = Path.home() / "Music/Native Instruments/Sierra Grove/Samples/Kicks"
-    template = Path(__file__).parent.parent / "templates/simpler-template.adv"
-
-    if not samples_dir.exists():
-        print(f"Samples directory not found: {samples_dir}")
-        return
-
-    if not template.exists():
-        print(f"Template not found: {template}")
-        return
-
-    # Get first sample
-    samples = list(samples_dir.glob("*.wav"))
-    if not samples:
-        print("No samples found!")
-        return
-
-    sample = samples[0]
-
-    # Create Simpler
-    creator = SimplerCreator(template=template)
-
-    output = Path(__file__).parent.parent / f"output/{sample.stem}.adv"
-    result = creator.from_sample(sample_path=sample, output=output)
-
-    print(f"✓ Created Simpler: {result}")
-    print(f"  Sample: {sample.name}")
-
-    # Get info about the created device
-    info = creator.get_sample_info(result)
-    print(f"  Info:")
-    print(f"    - Name: {info.get('name', 'N/A')}")
-    print(f"    - Path: {info.get('sample_path', 'N/A')}")
-    print(f"    - Sample Rate: {info.get('sample_rate', 'N/A')} Hz")
-    print()
-
-
-def example_sampler_from_list():
-    """Create sampler from explicit list of samples."""
-    print("=" * 60)
-    print("Example 6: Creating Sampler from Sample List")
-    print("=" * 60)
-
-    samples_dir = Path.home() / "Music/Native Instruments/Sierra Grove/Samples/Kicks"
-    template = Path(__file__).parent.parent / "templates/sampler-rack.adg"
-
-    if not samples_dir.exists():
-        print(f"Samples directory not found: {samples_dir}")
-        return
-
-    if not template.exists():
-        print(f"Template not found: {template}")
-        return
-
-    # Get specific samples
-    all_samples = sorted(samples_dir.glob("*.wav"))[:10]  # First 10
-
-    if not all_samples:
-        print("No samples found!")
-        return
-
-    # Create sampler from list
-    creator = SamplerCreator(template=template)
-
-    output = Path(__file__).parent.parent / "output/selected_kicks.adg"
-    result = creator.from_samples_list(
-        samples=all_samples, output=output, layout="chromatic"
-    )
-
-    print(f"✓ Created sampler from {len(all_samples)} selected samples: {result}")
-    print(f"  Samples:")
-    for i, sample in enumerate(all_samples[:5]):
-        print(f"    - Note {i}: {sample.name}")
-    if len(all_samples) > 5:
-        print(f"    ... and {len(all_samples) - 5} more")
+    info = creator.get_sample_info(created[0])
+    print(f"\nSample info for {created[0].name}:")
+    print(f"  Name: {info.get('name', 'N/A')}")
+    print(f"  Sample Rate: {info.get('sample_rate', 'N/A')} Hz")
     print()
 
 
 def main():
-    """Run all examples."""
-    print("\n" + "=" * 60)
+    print("=" * 50)
     print("Ableton Device Creator - Sampler Examples")
-    print("=" * 60 + "\n")
+    print("=" * 50)
+    print()
 
-    try:
-        # Multi-Sampler examples
-        example_chromatic_sampler()
-        example_drum_sampler()
-        example_percussion_sampler()
-        example_sampler_from_list()
+    sample_folder, samples = find_samples()
+    if not samples:
+        print("No samples found. Check these locations:")
+        print("  - ~/Music/Native Instruments/")
+        print("  - ~/Documents/Ableton/User Library/Samples/")
+        return
 
-        # Simpler examples
-        example_simpler_batch()
-        example_simpler_single()
+    print(f"Found samples: {sample_folder}")
+    print(f"Sample count: {len(samples)}")
+    print()
 
-        print("=" * 60)
-        print("All examples completed successfully!")
-        print("=" * 60)
-        print()
-        print("Check the output/ directory for created devices.")
-        print("Open them in Ableton Live to test!")
+    base = Path(__file__).parent.parent
+    sampler_template = base / "templates/sampler-rack.adg"
+    simpler_template = base / "templates/simpler-template.adv"
+    output_dir = base / "output"
+    output_dir.mkdir(exist_ok=True)
 
-    except Exception as e:
-        print(f"\n❌ Error: {e}")
-        import traceback
+    if not sampler_template.exists():
+        print(f"Template not found: {sampler_template}")
+        return
 
-        traceback.print_exc()
+    example_chromatic_sampler(samples, sampler_template, output_dir)
+
+    if simpler_template.exists():
+        example_simpler_devices(samples, simpler_template, output_dir)
+
+    print("=" * 50)
+    print("Open the output/ files in Ableton Live to test!")
+    print("=" * 50)
 
 
 if __name__ == "__main__":
