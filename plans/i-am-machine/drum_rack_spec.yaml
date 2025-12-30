@@ -1,0 +1,63 @@
+drum_rack:
+  template: "templates/input_rack.adg"
+  layout: "standard"
+  output: "plans/i-am-machine/output/i-am-machine_drum_rack.adg"
+  pad_map:
+    - pad: 1
+      note: 36
+      role: "kick"
+      sample_path: "TBD"
+    - pad: 2
+      note: 38
+      role: "snare"
+      sample_path: "TBD"
+    - pad: 3
+      note: 39
+      role: "clap"
+      sample_path: "TBD"
+    - pad: 4
+      note: 42
+      role: "hat_closed"
+      sample_path: "TBD"
+    - pad: 5
+      note: 46
+      role: "hat_open"
+      sample_path: "TBD"
+    - pad: 6
+      note: 49
+      role: "cymbal"
+      sample_path: "TBD"
+    - pad: 7
+      note: 56
+      role: "perc"
+      sample_path: "TBD"
+
+macro_mappings:
+  - index: 1
+    name: "Kick Drive"
+  - index: 2
+    name: "Clap Crunch"
+  - index: 3
+    name: "Hat Brightness"
+  - index: 4
+    name: "Room Size"
+
+fx_chain:
+  - device: "Drum Buss"
+    params:
+      drive: "TBD"
+      boom: "TBD"
+  - device: "Saturator"
+    params:
+      drive: "TBD"
+  - device: "Glue Compressor"
+    params:
+      threshold: "TBD"
+      ratio: "TBD"
+
+notes:
+  sample_sources:
+    - "TBD: point to your one-shot library or slices from the drum stem"
+  todo:
+    - "Replace sample_path entries with real samples"
+    - "Align tuning and envelope to match the reference stem"

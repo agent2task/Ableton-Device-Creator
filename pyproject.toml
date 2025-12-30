@@ -28,8 +28,13 @@ classifiers = [
     "Typing :: Typed",
 ]
 
-# Zero dependencies for core (stdlib only)
-dependencies = []
+# Core + analysis dependencies
+dependencies = [
+    "librosa>=0.10.2",
+    "numpy>=1.26.4",
+    "soundfile>=0.12.1",
+    "scipy>=1.11.4",
+]
 
 [project.optional-dependencies]
 cli = ["click>=8.1.0"]

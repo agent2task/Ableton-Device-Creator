@@ -1,0 +1,32 @@
+bass:
+  instrument: "Wavetable"
+  patch_name: "I Am Machine Bass"
+  tuning:
+    root_note: "F1"
+    key: "F minor"
+  midi:
+    pattern: "TBD"
+    notes: "Use reference stem to derive contour and rhythm."
+  synth_params:
+    osc1: "TBD"
+    osc2: "TBD"
+    filter: "TBD"
+    envelope: "TBD"
+    glide: "TBD"
+  fx_chain:
+    - device: "Saturator"
+      params:
+        drive: "TBD"
+    - device: "EQ Eight"
+      params:
+        low_cut: "TBD"
+        low_mid_shape: "TBD"
+    - device: "Compressor"
+      params:
+        sidechain_source: "Kick"
+        depth: "TBD"
+
+notes:
+  todo:
+    - "Match fundamental peak and low-mid balance to the bass stem"
+    - "Set sidechain depth to hit validation thresholds"

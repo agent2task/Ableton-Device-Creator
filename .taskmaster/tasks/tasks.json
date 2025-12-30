@@ -1,0 +1,167 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": "1",
+        "title": "Configure Task Master with Ollama",
+        "description": "Use local Ollama models for task generation and updates.",
+        "details": "Set .taskmaster/config.json providers to ollama with a local model ID and verify Task Master can list tasks without API keys.",
+        "testStrategy": "Run `task-master list` and confirm it loads tasks without API errors. Confirm .taskmaster/config.json points to an Ollama model.",
+        "priority": "high",
+        "dependencies": [],
+        "status": "done",
+        "subtasks": []
+      },
+      {
+        "id": "2",
+        "title": "Define similarity rubric (TTD validation-first)",
+        "description": "Create the A/B checklist and thresholds used to judge similarity.",
+        "details": "Write a validation checklist covering transient shape, low-end weight, groove timing, and spectral balance. Store it at plans/i-am-machine/validation.md with measurable thresholds.",
+        "testStrategy": "Checklist exists with explicit pass/fail criteria for drums and bass.",
+        "priority": "high",
+        "dependencies": [
+          "1"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2025-12-30T09:05:55.234Z"
+      },
+      {
+        "id": "3",
+        "title": "Create PlanSpec for I Am Machine",
+        "description": "Capture the backward plan and section map for the track.",
+        "details": "Create plans/i-am-machine/plan.yaml with BPM 136, key F minor, stems paths, section map, and target sound goals aligned with the validation rubric.",
+        "testStrategy": "PlanSpec file exists and includes stems paths, sections, and targets.",
+        "priority": "high",
+        "dependencies": [
+          "2"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2025-12-30T09:05:55.236Z"
+      },
+      {
+        "id": "4",
+        "title": "Add analysis dependencies",
+        "description": "Enable simple stem analysis in this repo.",
+        "details": "Add librosa, numpy, soundfile, and scipy to pyproject.toml. Keep dependencies minimal and document how to install/run analysis scripts.",
+        "testStrategy": "`uv run python -c \"import librosa, numpy, soundfile, scipy\"` succeeds.",
+        "priority": "medium",
+        "dependencies": [
+          "2"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2025-12-30T09:05:55.237Z"
+      },
+      {
+        "id": "5",
+        "title": "Implement stem analysis script",
+        "description": "Extract basic drum and bass features from the stems.",
+        "details": "Create scripts/analyze_stems.py to load drum and bass stems, compute RMS, spectral centroid, transient density, and export notes to plans/i-am-machine/analysis.json (or .md).",
+        "testStrategy": "Script runs on the stem files and writes analysis output to plans/i-am-machine/analysis.json.",
+        "priority": "medium",
+        "dependencies": [
+          "3",
+          "4"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2025-12-30T09:05:55.237Z"
+      },
+      {
+        "id": "6",
+        "title": "Draft DrumRackSpec",
+        "description": "Define pad map, samples, macros, and FX based on analysis.",
+        "details": "Create plans/i-am-machine/drum_rack_spec.yaml with sample list, pad mapping, macro controls, and post-processing chain aligned to the validation rubric.",
+        "testStrategy": "DrumRackSpec references actual sample paths and matches the desired pad layout.",
+        "priority": "medium",
+        "dependencies": [
+          "3",
+          "5"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2025-12-30T09:05:55.238Z"
+      },
+      {
+        "id": "7",
+        "title": "Draft BassSpec",
+        "description": "Define bass patch, MIDI contour, and FX chain.",
+        "details": "Create plans/i-am-machine/bass_spec.yaml with synth settings, filter/envelope, sidechain strategy, and MIDI notes aligned to the reference bass stem.",
+        "testStrategy": "BassSpec includes patch settings and a clear MIDI contour plan.",
+        "priority": "medium",
+        "dependencies": [
+          "3",
+          "5"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2025-12-30T09:05:55.238Z"
+      },
+      {
+        "id": "8",
+        "title": "Build drum rack .adg",
+        "description": "Generate the drum rack from samples using the repo templates.",
+        "details": "Use DrumRackCreator with templates/input_rack.adg and samples from DrumRackSpec. Export to plans/i-am-machine/output/i-am-machine_drum_rack.adg and document macro mappings.",
+        "testStrategy": "Drum rack loads in Ableton Live and plays mapped samples correctly.",
+        "priority": "medium",
+        "dependencies": [
+          "6"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "9",
+        "title": "Build bass patch and FX chain",
+        "description": "Create the bass patch and processing chain in Live.",
+        "details": "Implement the bass patch from BassSpec, save as a preset or rack, and document the chain in plans/i-am-machine/bass_patch.md. Export preset if possible.",
+        "testStrategy": "Bass patch can be loaded and produces the intended tone with the correct sidechain behavior.",
+        "priority": "medium",
+        "dependencies": [
+          "7"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "10",
+        "title": "A/B loop and iteration log",
+        "description": "Run A/B tests and update specs until similarity targets are hit.",
+        "details": "Use the validation checklist to compare stems against the recreated drum/bass. Log iterations in plans/i-am-machine/iterations.md and update specs as needed.",
+        "testStrategy": "Iteration log shows deltas and improvements across at least one A/B pass.",
+        "priority": "high",
+        "dependencies": [
+          "8",
+          "9"
+        ],
+        "status": "pending",
+        "subtasks": []
+      },
+      {
+        "id": "11",
+        "title": "Document workflow",
+        "description": "Capture the working-backwards process and task usage.",
+        "details": "Add docs/WORKFLOW_PLANNING.md describing PlanSpec, analysis, specs, and A/B loop; include Task Master commands used.",
+        "testStrategy": "Doc exists and references the PlanSpec + checklist locations.",
+        "priority": "low",
+        "dependencies": [
+          "10"
+        ],
+        "status": "done",
+        "subtasks": [],
+        "updatedAt": "2025-12-30T09:05:55.239Z"
+      }
+    ],
+    "metadata": {
+      "version": "1.0.0",
+      "lastModified": "2025-12-30T09:05:55.239Z",
+      "taskCount": 11,
+      "completedCount": 8,
+      "tags": [
+        "master"
+      ]
+    }
+  }
+}

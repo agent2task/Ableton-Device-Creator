@@ -1,0 +1,77 @@
+<context>
+# Overview
+Goal: Recreate drums + bass for "I Am Machine" (Lilly Palmer) at 136 BPM, F minor, using Ableton stem separation for reference. Build a repeatable, backward-planned workflow inside this repo that optimizes similarity via A/B checks.
+
+Audience: One producer (me) using Ableton Live 12 + this repo. Prefer local AI (Ollama) to avoid API costs.
+
+Reference assets:
+- Drums stem: stems/lilly-palmer/i-am-machine/1230-i-am-machine-mp3 DRUMS STEM - I AM MACHINE.mp3
+- Bass stem: stems/lilly-palmer/i-am-machine/1230-i-am-machine-mp3 BASS STEM - I AM MACHINE.mp3
+- Full mix: stems/lilly-palmer/i-am-machine/1230-i-am-machine-mp3 I AM MACHINE - LILLY PALMER.mp3
+
+Key constraint: Repo can add dependencies; we want a simple modern implementation over strict minimalism.
+
+# Core Features
+1) Backward plan template for drum/bass similarity
+- Outputs: PlanSpec YAML + TTD checklist
+- Why: Keep decisions explicit and reusable
+- How: Encode sections, specs, validation thresholds
+
+2) Stem analysis notes (lightweight)
+- Outputs: analysis notes from drum/bass stems (transients, spectral balance, groove markers)
+- Why: Objective-ish anchors for similarity
+- How: Simple Python script using librosa (or manual Ableton devices if chosen)
+
+3) Drum rack + bass spec generation
+- Outputs: DrumRackSpec + BassSpec
+- Why: Standardize rack + patch building
+- How: Specs feed Ableton Device Creator templates
+
+4) Iteration loop
+- Outputs: A/B checklist updates, versioned rack/patch exports
+- Why: Optimize similarity with controlled changes
+- How: Track changes in notes + update specs
+
+# User Experience
+- Create/update PlanSpec from stems
+- Generate analysis notes (script or manual)
+- Draft specs for drums + bass
+- Build rack + patch, load in Live
+- A/B test vs stems, iterate
+</context>
+<PRD>
+# Technical Architecture
+- Add plans/ with PlanSpec template + track-specific plan
+- Add scripts/ for stem analysis (librosa + numpy + soundfile)
+- Use existing DrumRackCreator to build rack from samples
+- Keep bass patch defined in YAML for manual or scripted recreation
+
+# Development Roadmap
+MVP:
+- Configure Task Master to use Ollama locally
+- Create PlanSpec for "I Am Machine"
+- Add stem analysis script (optional but preferred)
+- Produce DrumRackSpec + BassSpec
+- Build drum rack .adg from samples
+- Document A/B validation checklist
+
+Future:
+- Auto-extract groove or onsets from drum stem
+- Export MIDI suggestions for kick/hat patterns
+- Add a small evaluator that logs similarity metrics over time
+
+# Logical Dependency Chain
+- TTD approach: define validation checklist + thresholds first
+- Then analyze stems to fill spec defaults
+- Then build specs and device outputs
+- Then iterate and refine A/B notes
+
+# Risks and Mitigations
+- Risk: Analysis too heavy → keep analysis script minimal
+- Risk: Sample naming mismatch → standardize sample folders
+- Risk: Similarity subjective → use repeated A/B rubric
+
+# Appendix
+- 136 BPM, F minor
+- Ableton Live 12 stem separation already done
+</PRD>

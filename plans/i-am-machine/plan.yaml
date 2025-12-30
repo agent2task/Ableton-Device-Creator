@@ -1,0 +1,45 @@
+reference:
+  title: "I Am Machine"
+  artist: "Lilly Palmer"
+  bpm: 136
+  key: "F minor"
+  stems:
+    drums: "stems/lilly-palmer/i-am-machine/1230-i-am-machine-mp3 DRUMS STEM - I AM MACHINE.mp3"
+    bass: "stems/lilly-palmer/i-am-machine/1230-i-am-machine-mp3 BASS STEM - I AM MACHINE.mp3"
+    full_mix: "stems/lilly-palmer/i-am-machine/1230-i-am-machine-mp3 I AM MACHINE - LILLY PALMER.mp3"
+    vocals: "stems/lilly-palmer/i-am-machine/1230-i-am-machine-mp3 VOCALS STEM - I AM MACHINE.mp3"
+    others: "stems/lilly-palmer/i-am-machine/1230-i-am-machine-mp3 OTHERS STEM - I AM MACHINE.mp3"
+
+analysis:
+  output: "plans/i-am-machine/analysis.json"
+  script: "scripts/analyze_stems.py"
+
+arrangement:
+  sections:
+    - name: intro
+      bars: "tbd"
+    - name: build
+      bars: "tbd"
+    - name: drop_1
+      bars: "tbd"
+    - name: break
+      bars: "tbd"
+    - name: drop_2
+      bars: "tbd"
+    - name: outro
+      bars: "tbd"
+
+validation:
+  checklist: "plans/i-am-machine/validation.md"
+
+goals:
+  focus: ["drums", "bass"]
+  target_similarity: "meet validation thresholds"
+
+sound_targets:
+  drums:
+    adjectives: ["tight", "punchy", "driving", "clean low end"]
+    notes: "Match kick weight and hat brightness; preserve techno groove."
+  bass:
+    adjectives: ["solid", "focused", "controlled sidechain"]
+    notes: "Match fundamental and low-mid contour; no mud."
